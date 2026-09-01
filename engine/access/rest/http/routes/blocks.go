@@ -77,6 +77,14 @@ func GetBlocksByHeight(r *common.Request, backend access.API, link commonmodels.
 		if req.StartHeight > req.EndHeight {
 			return nil, common.NewBadRequestError(fmt.Errorf("start height must be less than or equal to end height"))
 		}
+
+		// Re-apply the range cap now that the sentinel has been resolved to a
+		// concrete height. The parser deliberately skips this check for sentinels
+		// because the actual end height is not yet known, so the handler must
+		// enforce it here before fanning out to backend lookups.
+		if req.EndHeight-req.StartHeight >= request.MaxBlockRequestHeightRange {
+			return nil, common.NewBadRequestError(fmt.Errorf("height range %d exceeds maximum allowed of %d", req.EndHeight-req.StartHeight, request.MaxBlockRequestHeightRange))
+		}
 	}
 
 	blocks := make([]*commonmodels.Block, 0)
