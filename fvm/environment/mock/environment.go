@@ -2671,6 +2671,80 @@ func (_c *Environment_Invoke_Call) RunAndReturn(run func(spec environment.Contra
 	return _c
 }
 
+// InvokeOnContext provides a mock function for the type Environment
+func (_mock *Environment) InvokeOnContext(context interpreter.InvocationContext, spec environment.ContractFunctionSpec, arguments []cadence.Value) (cadence.Value, error) {
+	ret := _mock.Called(context, spec, arguments)
+
+	if len(ret) == 0 {
+		panic("no return value specified for InvokeOnContext")
+	}
+
+	var r0 cadence.Value
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(interpreter.InvocationContext, environment.ContractFunctionSpec, []cadence.Value) (cadence.Value, error)); ok {
+		return returnFunc(context, spec, arguments)
+	}
+	if returnFunc, ok := ret.Get(0).(func(interpreter.InvocationContext, environment.ContractFunctionSpec, []cadence.Value) cadence.Value); ok {
+		r0 = returnFunc(context, spec, arguments)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(cadence.Value)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(interpreter.InvocationContext, environment.ContractFunctionSpec, []cadence.Value) error); ok {
+		r1 = returnFunc(context, spec, arguments)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// Environment_InvokeOnContext_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'InvokeOnContext'
+type Environment_InvokeOnContext_Call struct {
+	*mock.Call
+}
+
+// InvokeOnContext is a helper method to define mock.On call
+//   - context interpreter.InvocationContext
+//   - spec environment.ContractFunctionSpec
+//   - arguments []cadence.Value
+func (_e *Environment_Expecter) InvokeOnContext(context interface{}, spec interface{}, arguments interface{}) *Environment_InvokeOnContext_Call {
+	return &Environment_InvokeOnContext_Call{Call: _e.mock.On("InvokeOnContext", context, spec, arguments)}
+}
+
+func (_c *Environment_InvokeOnContext_Call) Run(run func(context interpreter.InvocationContext, spec environment.ContractFunctionSpec, arguments []cadence.Value)) *Environment_InvokeOnContext_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 interpreter.InvocationContext
+		if args[0] != nil {
+			arg0 = args[0].(interpreter.InvocationContext)
+		}
+		var arg1 environment.ContractFunctionSpec
+		if args[1] != nil {
+			arg1 = args[1].(environment.ContractFunctionSpec)
+		}
+		var arg2 []cadence.Value
+		if args[2] != nil {
+			arg2 = args[2].([]cadence.Value)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *Environment_InvokeOnContext_Call) Return(value cadence.Value, err error) *Environment_InvokeOnContext_Call {
+	_c.Call.Return(value, err)
+	return _c
+}
+
+func (_c *Environment_InvokeOnContext_Call) RunAndReturn(run func(context interpreter.InvocationContext, spec environment.ContractFunctionSpec, arguments []cadence.Value) (cadence.Value, error)) *Environment_InvokeOnContext_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // IsServiceAccountAuthorizer provides a mock function for the type Environment
 func (_mock *Environment) IsServiceAccountAuthorizer() bool {
 	ret := _mock.Called()

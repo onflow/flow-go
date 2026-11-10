@@ -207,7 +207,7 @@ func StorageMBUFixToBytesUInt(result cadence.Value) uint64 {
 }
 
 func (info *accountInfo) GetStorageCapacity(
-	_ interpreter.InvocationContext,
+	context interpreter.InvocationContext,
 	runtimeAddress common.Address,
 ) (
 	uint64,
@@ -226,6 +226,7 @@ func (info *accountInfo) GetStorageCapacity(
 	}
 
 	result, invokeErr := info.systemContracts.AccountStorageCapacity(
+		context,
 		flow.Address(runtimeAddress))
 	if invokeErr != nil {
 		return 0, invokeErr
