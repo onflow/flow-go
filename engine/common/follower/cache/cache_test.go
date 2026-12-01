@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 	"go.uber.org/atomic"
@@ -48,6 +49,43 @@ func (s *CacheSuite) TestPeek() {
 		require.NotNil(s.T(), actual)
 		require.Equal(s.T(), actual.Block.ID(), proposal.Block.ID())
 	}
+}
+
+// TestConcurrentPeekOnEvictedBlocks verifies that concurrent Peek calls (which share RLock)
+// are race-free after blocks have been evicted from the underlying HeroCache.
+func (s *CacheSuite) TestConcurrentPeekOnEvictedBlocks() {
+	const limit = uint32(16)
+	cache := NewCache(unittest.Logger(), limit, metrics.NewNoopCollector(), s.consumer)
+
+	blocks := unittest.ProposalChainFixtureFrom(int(limit*4), unittest.BlockHeaderFixture())
+	_, err := cache.AddBlocks(blocks)
+	require.NoError(s.T(), err)
+
+	ids := make([]flow.Identifier, len(blocks))
+	for i, b := range blocks {
+		ids[i] = b.Block.ID()
+	}
+
+	const workers = 8
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(workers)
+	for range workers {
+		go func() {
+			defer wg.Done()
+			<-start
+			hits := 0
+			for _, id := range ids {
+				if p := cache.Peek(id); p != nil {
+					assert.Equal(s.T(), id, p.Block.ID())
+					hits++
+				}
+			}
+			assert.Equal(s.T(), int(limit), hits)
+		}()
+	}
+	close(start)
+	wg.Wait()
 }
 
 // TestBlocksEquivocation tests that cache tracks blocks equivocation when adding blocks that have the same view
