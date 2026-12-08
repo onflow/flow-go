@@ -188,16 +188,33 @@ docker ps --format '{{.Image}}' | grep flow-go
 
 ### Takeoff STEP 3: stop-height calculation (autonomous)
 
+**Live block rate measured 2026-12-08 16:23 UTC**: **1.233 bps** (matches operator's 1.2 bps baseline). Use 1.2 bps for buffer math.
+
+**Projection for Thursday 2026-12-10 16:00 UTC fire**: current height at fire ≈ **173,908,140** (projected from height 173,702,498 @ 16:23 UTC Mon + 47.6h × 1.2 bps). Real fire-time height will be fetched live.
+
 - [ ] Fetch current finalized height:
   ```bash
   curl -s https://rest-mainnet.onflow.org/v1/blocks?height=final | jq -r '.[0].header.height'
   ```
-- [ ] `stop_height = current + 2000` (2000-block buffer; ~33 min at 1s block time, leaves comfortable margin for multi-sign submission).
+- [ ] Choose buffer. At 1.2 bps:
+
+  | buffer | window |
+  |---|---|
+  | 2000 blocks | ~28 min — tight for mainnet multisig |
+  | **3000 blocks** | **~42 min — recommended** |
+  | 4000 blocks | ~56 min — comfortable |
+  | 5000 blocks | ~69 min — very safe |
+
+  Recommendation: **3000 blocks** given 4-signer multisig (build → 4× sign → submit ≈ 15-25 min end to end; want ≥15 min slack between tx-seal and stop-height).
+
+- [ ] `stop_height = current + buffer`.
 - [ ] Update `arguments.json` on the service-account PR branch:
   ```json
   { "type": "UInt64", "value": "<stop_height>" }
   ```
 - [ ] Also update `README.md` on the service-account PR with the stop height and expected timing.
+
+**External tracker** (observe height closing in on stop): [HCU Reset Tracker](https://j1010001.github.io/flow-hcu-tracker/) (Jan's tool).
 
 ### Takeoff STEP 4: version-beacon multi-sign tx (GATED — operator drives)
 
@@ -223,6 +240,7 @@ docker ps --format '{{.Image}}' | grep flow-go
   curl -s https://rest-mainnet.onflow.org/v1/blocks?height=final | jq -r '.[0].header.height'
   ```
 - [ ] Emit status at deltas 1000 / 500 / 200 / 50 / 10 / 0 blocks from `stop_height`.
+- [ ] Also open [HCU Reset Tracker](https://j1010001.github.io/flow-hcu-tracker/) for a visual countdown.
 - [ ] On stop reached, fire STEP 7 immediately.
 
 ### Takeoff STEP 7: EN restart verification (autonomous)
