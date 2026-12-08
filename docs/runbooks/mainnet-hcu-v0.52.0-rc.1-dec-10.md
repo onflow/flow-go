@@ -37,7 +37,7 @@
 
 ## Fleet scope (34 nodes touched)
 
-Target image: `public.ecr.aws/x4m7o2g2/<role>:v0.52.0-rc.1`
+Target image: `public.ecr.aws/onflow/<role>:v0.52.0-rc.1`
 
 | Role | Count | Instances | Notes |
 |---|---|---|---|
@@ -84,7 +84,7 @@ Template:
 ```
 Flow Mainnet HCU scheduled for Thursday 2026-12-10, 08:00 PT (16:00 UTC).
 Target version: v0.52.0-rc.1
-Public image: public.ecr.aws/x4m7o2g2/<role>:v0.52.0-rc.1
+Public image: public.ecr.aws/onflow/<role>:v0.52.0-rc.1
 Expect a brief sealing halt (~8 min) while execution nodes restart.
 Node operators: please be ready to upgrade your Access / Verification nodes
 to v0.52.0-rc.1 shortly after the stop height. VN operators MUST be on the
@@ -235,7 +235,7 @@ docker ps --format '{{.Image}}' | grep flow-go
   docker ps --format '{{.Image}}\t{{.Status}}' | grep execution
   grep FLOW_GO_NODE_VERSION /var/flow/runtime-conf.env
   ```
-- [ ] Expect `active`, image `public.ecr.aws/x4m7o2g2/execution:v0.52.0-rc.1`, env matches.
+- [ ] Expect `active`, image `public.ecr.aws/onflow/execution:v0.52.0-rc.1`, env matches.
 - [ ] If EN not active within 3 min → HARD HALT.
 
 ### Takeoff STEP 8: restart VNs (autonomous fan-out)
@@ -341,7 +341,7 @@ The Mainnet HCU to v0.52.0-rc.1 is complete.
 Stop height: <stop_height>
 Version beacon tx: https://www.flowscan.io/tx/<tx_hash>
 Node operators: please upgrade your Access and Verification nodes to
-public.ecr.aws/x4m7o2g2/<role>:v0.52.0-rc.1 at your earliest convenience.
+public.ecr.aws/onflow/<role>:v0.52.0-rc.1 at your earliest convenience.
 ```
 Channels: same as T-24h (Discord, Slack, Forum, partner DMs).
 
