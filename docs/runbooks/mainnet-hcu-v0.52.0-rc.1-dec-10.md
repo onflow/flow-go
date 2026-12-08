@@ -174,17 +174,17 @@ docker ps --format '{{.Image}}' | grep flow-go
 ```
 - Expect the OLD image still running on every node. If any node shows the new image, something restarted — investigate before firing.
 
-### Takeoff STEP 2: approvals-for-sealing 1→0 on CNs (GATED)
+### Takeoff STEP 2: approvals-for-sealing — SKIP (already at 0 on mainnet)
 
-- [ ] Operator says "fire approvals=0".
-- [ ] Claude SSM fan-out to 10 CNs:
+**Confirmed via dry-run 2026-12-08**: all 10 CNs already report `{"output":0}`. This is the intentional mainnet baseline (differs from testnet). Toggling to 0 would be a no-op.
+
+- [ ] (optional) Re-probe baseline to confirm still 0 before fire:
   ```
   curl -s localhost:9002/admin/run_command \
     -H 'Content-Type: application/json' \
-    -d '{"commandName":"set-config","data":{"consensus-required-approvals-for-sealing":0}}'
+    -d '{"commandName":"get-config","data":"consensus-required-approvals-for-sealing"}'
   ```
-- Expect per-host: `{"output":{"newValue":0, "oldValue":1}}`. 10/10 Success.
-- Record CommandId.
+- If any CN unexpectedly reports non-0, discuss with operator before proceeding.
 
 ### Takeoff STEP 3: stop-height calculation (autonomous)
 
@@ -297,22 +297,11 @@ Since we only have 1 active EN, there's no cross-EN fork comparison to run. Inst
 
 ## 🛬 Landing
 
-### Landing STEP 1: approvals-for-sealing 0→1 on CNs (GATED)
+### Landing STEP 1: approvals-for-sealing — SKIP (baseline is already 0)
 
-**Preconditions (operator confirms)**:
-- Sealed-final gap tight (<10 blocks) on `mainnet-general` dashboard.
-- Emergency sealing rate = 0.
-- Partner VN roll-forward: operator has pinged partner operators; tolerance ≤2 VNs on OLD version (partner VNs CAN lag briefly — approvals=1 will stall sealing if too many lag).
+Since Takeoff STEP 2 didn't change state (already 0 → 0), nothing to restore at Landing. The intentional mainnet baseline remains 0.
 
-- [ ] Operator says "fire approvals=1".
-- [ ] Claude SSM fan-out to 10 CNs:
-  ```
-  curl -s localhost:9002/admin/run_command \
-    -H 'Content-Type: application/json' \
-    -d '{"commandName":"set-config","data":{"consensus-required-approvals-for-sealing":1}}'
-  ```
-- Expect per-host: `{"output":{"newValue":1, "oldValue":0}}`. 10/10 Success.
-- Record CommandId.
+If the operator wants to change the baseline post-HCU (e.g., to 1 because partner VNs have caught up), do it separately from this runbook.
 
 ### Landing STEP 2: rolling LN restart (GATED kickoff, autonomous loop)
 
