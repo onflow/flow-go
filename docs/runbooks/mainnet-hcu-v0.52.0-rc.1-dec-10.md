@@ -55,7 +55,7 @@ Expected at pre-flight baseline: CN/LN/VN on `v0.51.0-rc.1`, EN-001 on `v0.51.2`
 ## T-7D (2026-12-03) — scheduling + PR
 
 ### Multi-sign meeting
-- [ ] Schedule multisig call for 2026-12-10 ~08:00 PT via the usual signer channel. Attendees: Blocto, FindLabs, Flow Foundation, @bluesign, Layne. Minimum 4 signers (weight ≥1000).
+- [ ] Schedule multisig call for 2026-12-10 ~08:00 PT via the usual signer channel. Minimum 4 signers (weight ≥1000) required.
 - [ ] Notion placeholder: `https://app.notion.com/p/de60e012c5234d47b38103e7e8745602` (Mainnet HCU multisig scheduling).
 
 ### Service-account PR
