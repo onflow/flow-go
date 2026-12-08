@@ -20,7 +20,7 @@
    - `systemctl restart` of flow services (`flow.service`, `flow-execution-ledger.service`).
    - Curl into `localhost:9002/admin/` for consensus-approvals toggle.
    - Read-only SSM probes (`cat`, `docker ps`, `systemctl is-active`).
-2. **Version-beacon tx is multisig, not local-signer.** No `flow transactions send set_version_boundary.cdc ...` from Claude. Draft goes through the service-account repo PR → flow-multisig.vercel.app/mainnet. Operator drives the multi-sign call.
+2. **Version-beacon tx is multisig, not local-signer.** No `flow transactions send set_version_boundary.cdc ...` from Claude. Signing uses the Flow CLI build-sign-send flow with RLPs passed between signers via the service-account repo PR (Vercel multisig tool does not support AWS KMS keys). Operator drives the signing call.
 3. **Public ECR promotion is an explicit T-H step with its own approval gate.** No images are promoted automatically; operator approves `promote-to-public-registry` jobs on the gated GitHub Actions run.
 4. **AN restarts are serial + per-AN gated.** Mainnet ANs serve public RPC. Each `access-{001,007,008}` restart waits for operator "go" + REST health check on the previous AN before the next.
 5. **Partner comms, Grafana silence, and all public-visible actions** are drafted by Claude, posted/applied by operator.
@@ -202,10 +202,9 @@ docker ps --format '{{.Image}}' | grep flow-go
 ### Takeoff STEP 4: version-beacon multi-sign tx (GATED — operator drives)
 
 - [ ] Operator chairs multi-sign call at ~08:00 PT.
-- [ ] Operator enters args into `https://flow-multisig.vercel.app/mainnet`:
-  - Script: `transactions/set-version-boundary/2026/dec-10/` — pulled from the open PR
-  - Args: `0 52 0 "rc.1" <stop_height>`
-- [ ] Each signer signs. Flow (operator) submits on reaching quorum (≥1000 weight, ≥4 signers).
+- [ ] Fill stop height into `arguments.json` on the service-account PR branch, commit, push (per [README](https://github.com/onflow/service-account/blob/vishal/set_version_boundary_dec_10/transactions/set-version-boundary/2026/dec-10/README.md)).
+- [ ] Each signer runs their copy-paste block from the README in order (Flow CLI, build → sign-1 → sign-2 → sign-3 → sign-complete), publishing their signed RLP back to the branch.
+- [ ] Final signer (or designee) submits with `flow transactions send-signed --network mainnet ...`.
 - [ ] On sealed, Claude records tx hash to log and Notion. URL pattern: `https://www.flowscan.io/tx/<hash>`.
 
 ### Takeoff STEP 5: verify ENs picked up the version beacon (autonomous)
@@ -376,7 +375,7 @@ Bastian's probe tx from the testnet HCU (`cadence_fix_probe.cdc`) — submit aga
 
 **If the HCU must be aborted BEFORE the stop height is reached**:
 
-1. Submit the `delete_version_boundary.cdc` transaction via the same multi-sign flow (service-account repo PR → flow-multisig.vercel.app/mainnet):
+1. Submit the `delete_version_boundary.cdc` transaction via the same multi-sign flow (service-account repo — open a sibling dated dir with `templates/delete_version_boundary.cdc` and per-signer CLI blocks, same pattern as Dec 10):
    ```
    Args: <stop_height>  // same height used in set_version_boundary
    ```
