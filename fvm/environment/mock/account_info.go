@@ -6,6 +6,7 @@ package mock
 
 import (
 	"github.com/onflow/cadence/common"
+	"github.com/onflow/cadence/interpreter"
 	"github.com/onflow/flow-go/model/flow"
 	mock "github.com/stretchr/testify/mock"
 )
@@ -100,8 +101,8 @@ func (_c *AccountInfo_GetAccount_Call) RunAndReturn(run func(address flow.Addres
 }
 
 // GetAccountAvailableBalance provides a mock function for the type AccountInfo
-func (_mock *AccountInfo) GetAccountAvailableBalance(runtimeAddress common.Address) (uint64, error) {
-	ret := _mock.Called(runtimeAddress)
+func (_mock *AccountInfo) GetAccountAvailableBalance(context interpreter.InvocationContext, runtimeAddress common.Address) (uint64, error) {
+	ret := _mock.Called(context, runtimeAddress)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetAccountAvailableBalance")
@@ -109,16 +110,16 @@ func (_mock *AccountInfo) GetAccountAvailableBalance(runtimeAddress common.Addre
 
 	var r0 uint64
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(common.Address) (uint64, error)); ok {
-		return returnFunc(runtimeAddress)
+	if returnFunc, ok := ret.Get(0).(func(interpreter.InvocationContext, common.Address) (uint64, error)); ok {
+		return returnFunc(context, runtimeAddress)
 	}
-	if returnFunc, ok := ret.Get(0).(func(common.Address) uint64); ok {
-		r0 = returnFunc(runtimeAddress)
+	if returnFunc, ok := ret.Get(0).(func(interpreter.InvocationContext, common.Address) uint64); ok {
+		r0 = returnFunc(context, runtimeAddress)
 	} else {
 		r0 = ret.Get(0).(uint64)
 	}
-	if returnFunc, ok := ret.Get(1).(func(common.Address) error); ok {
-		r1 = returnFunc(runtimeAddress)
+	if returnFunc, ok := ret.Get(1).(func(interpreter.InvocationContext, common.Address) error); ok {
+		r1 = returnFunc(context, runtimeAddress)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -131,19 +132,25 @@ type AccountInfo_GetAccountAvailableBalance_Call struct {
 }
 
 // GetAccountAvailableBalance is a helper method to define mock.On call
+//   - context interpreter.InvocationContext
 //   - runtimeAddress common.Address
-func (_e *AccountInfo_Expecter) GetAccountAvailableBalance(runtimeAddress interface{}) *AccountInfo_GetAccountAvailableBalance_Call {
-	return &AccountInfo_GetAccountAvailableBalance_Call{Call: _e.mock.On("GetAccountAvailableBalance", runtimeAddress)}
+func (_e *AccountInfo_Expecter) GetAccountAvailableBalance(context interface{}, runtimeAddress interface{}) *AccountInfo_GetAccountAvailableBalance_Call {
+	return &AccountInfo_GetAccountAvailableBalance_Call{Call: _e.mock.On("GetAccountAvailableBalance", context, runtimeAddress)}
 }
 
-func (_c *AccountInfo_GetAccountAvailableBalance_Call) Run(run func(runtimeAddress common.Address)) *AccountInfo_GetAccountAvailableBalance_Call {
+func (_c *AccountInfo_GetAccountAvailableBalance_Call) Run(run func(context interpreter.InvocationContext, runtimeAddress common.Address)) *AccountInfo_GetAccountAvailableBalance_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 common.Address
+		var arg0 interpreter.InvocationContext
 		if args[0] != nil {
-			arg0 = args[0].(common.Address)
+			arg0 = args[0].(interpreter.InvocationContext)
+		}
+		var arg1 common.Address
+		if args[1] != nil {
+			arg1 = args[1].(common.Address)
 		}
 		run(
 			arg0,
+			arg1,
 		)
 	})
 	return _c
@@ -154,14 +161,14 @@ func (_c *AccountInfo_GetAccountAvailableBalance_Call) Return(v uint64, err erro
 	return _c
 }
 
-func (_c *AccountInfo_GetAccountAvailableBalance_Call) RunAndReturn(run func(runtimeAddress common.Address) (uint64, error)) *AccountInfo_GetAccountAvailableBalance_Call {
+func (_c *AccountInfo_GetAccountAvailableBalance_Call) RunAndReturn(run func(context interpreter.InvocationContext, runtimeAddress common.Address) (uint64, error)) *AccountInfo_GetAccountAvailableBalance_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // GetAccountBalance provides a mock function for the type AccountInfo
-func (_mock *AccountInfo) GetAccountBalance(runtimeAddress common.Address) (uint64, error) {
-	ret := _mock.Called(runtimeAddress)
+func (_mock *AccountInfo) GetAccountBalance(context interpreter.InvocationContext, runtimeAddress common.Address) (uint64, error) {
+	ret := _mock.Called(context, runtimeAddress)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetAccountBalance")
@@ -169,16 +176,16 @@ func (_mock *AccountInfo) GetAccountBalance(runtimeAddress common.Address) (uint
 
 	var r0 uint64
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(common.Address) (uint64, error)); ok {
-		return returnFunc(runtimeAddress)
+	if returnFunc, ok := ret.Get(0).(func(interpreter.InvocationContext, common.Address) (uint64, error)); ok {
+		return returnFunc(context, runtimeAddress)
 	}
-	if returnFunc, ok := ret.Get(0).(func(common.Address) uint64); ok {
-		r0 = returnFunc(runtimeAddress)
+	if returnFunc, ok := ret.Get(0).(func(interpreter.InvocationContext, common.Address) uint64); ok {
+		r0 = returnFunc(context, runtimeAddress)
 	} else {
 		r0 = ret.Get(0).(uint64)
 	}
-	if returnFunc, ok := ret.Get(1).(func(common.Address) error); ok {
-		r1 = returnFunc(runtimeAddress)
+	if returnFunc, ok := ret.Get(1).(func(interpreter.InvocationContext, common.Address) error); ok {
+		r1 = returnFunc(context, runtimeAddress)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -191,19 +198,25 @@ type AccountInfo_GetAccountBalance_Call struct {
 }
 
 // GetAccountBalance is a helper method to define mock.On call
+//   - context interpreter.InvocationContext
 //   - runtimeAddress common.Address
-func (_e *AccountInfo_Expecter) GetAccountBalance(runtimeAddress interface{}) *AccountInfo_GetAccountBalance_Call {
-	return &AccountInfo_GetAccountBalance_Call{Call: _e.mock.On("GetAccountBalance", runtimeAddress)}
+func (_e *AccountInfo_Expecter) GetAccountBalance(context interface{}, runtimeAddress interface{}) *AccountInfo_GetAccountBalance_Call {
+	return &AccountInfo_GetAccountBalance_Call{Call: _e.mock.On("GetAccountBalance", context, runtimeAddress)}
 }
 
-func (_c *AccountInfo_GetAccountBalance_Call) Run(run func(runtimeAddress common.Address)) *AccountInfo_GetAccountBalance_Call {
+func (_c *AccountInfo_GetAccountBalance_Call) Run(run func(context interpreter.InvocationContext, runtimeAddress common.Address)) *AccountInfo_GetAccountBalance_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 common.Address
+		var arg0 interpreter.InvocationContext
 		if args[0] != nil {
-			arg0 = args[0].(common.Address)
+			arg0 = args[0].(interpreter.InvocationContext)
+		}
+		var arg1 common.Address
+		if args[1] != nil {
+			arg1 = args[1].(common.Address)
 		}
 		run(
 			arg0,
+			arg1,
 		)
 	})
 	return _c
@@ -214,7 +227,7 @@ func (_c *AccountInfo_GetAccountBalance_Call) Return(v uint64, err error) *Accou
 	return _c
 }
 
-func (_c *AccountInfo_GetAccountBalance_Call) RunAndReturn(run func(runtimeAddress common.Address) (uint64, error)) *AccountInfo_GetAccountBalance_Call {
+func (_c *AccountInfo_GetAccountBalance_Call) RunAndReturn(run func(context interpreter.InvocationContext, runtimeAddress common.Address) (uint64, error)) *AccountInfo_GetAccountBalance_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -350,8 +363,8 @@ func (_c *AccountInfo_GetAccountKeys_Call) RunAndReturn(run func(address flow.Ad
 }
 
 // GetStorageCapacity provides a mock function for the type AccountInfo
-func (_mock *AccountInfo) GetStorageCapacity(runtimeAddress common.Address) (uint64, error) {
-	ret := _mock.Called(runtimeAddress)
+func (_mock *AccountInfo) GetStorageCapacity(context interpreter.InvocationContext, runtimeAddress common.Address) (uint64, error) {
+	ret := _mock.Called(context, runtimeAddress)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetStorageCapacity")
@@ -359,16 +372,16 @@ func (_mock *AccountInfo) GetStorageCapacity(runtimeAddress common.Address) (uin
 
 	var r0 uint64
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(common.Address) (uint64, error)); ok {
-		return returnFunc(runtimeAddress)
+	if returnFunc, ok := ret.Get(0).(func(interpreter.InvocationContext, common.Address) (uint64, error)); ok {
+		return returnFunc(context, runtimeAddress)
 	}
-	if returnFunc, ok := ret.Get(0).(func(common.Address) uint64); ok {
-		r0 = returnFunc(runtimeAddress)
+	if returnFunc, ok := ret.Get(0).(func(interpreter.InvocationContext, common.Address) uint64); ok {
+		r0 = returnFunc(context, runtimeAddress)
 	} else {
 		r0 = ret.Get(0).(uint64)
 	}
-	if returnFunc, ok := ret.Get(1).(func(common.Address) error); ok {
-		r1 = returnFunc(runtimeAddress)
+	if returnFunc, ok := ret.Get(1).(func(interpreter.InvocationContext, common.Address) error); ok {
+		r1 = returnFunc(context, runtimeAddress)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -381,19 +394,25 @@ type AccountInfo_GetStorageCapacity_Call struct {
 }
 
 // GetStorageCapacity is a helper method to define mock.On call
+//   - context interpreter.InvocationContext
 //   - runtimeAddress common.Address
-func (_e *AccountInfo_Expecter) GetStorageCapacity(runtimeAddress interface{}) *AccountInfo_GetStorageCapacity_Call {
-	return &AccountInfo_GetStorageCapacity_Call{Call: _e.mock.On("GetStorageCapacity", runtimeAddress)}
+func (_e *AccountInfo_Expecter) GetStorageCapacity(context interface{}, runtimeAddress interface{}) *AccountInfo_GetStorageCapacity_Call {
+	return &AccountInfo_GetStorageCapacity_Call{Call: _e.mock.On("GetStorageCapacity", context, runtimeAddress)}
 }
 
-func (_c *AccountInfo_GetStorageCapacity_Call) Run(run func(runtimeAddress common.Address)) *AccountInfo_GetStorageCapacity_Call {
+func (_c *AccountInfo_GetStorageCapacity_Call) Run(run func(context interpreter.InvocationContext, runtimeAddress common.Address)) *AccountInfo_GetStorageCapacity_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 common.Address
+		var arg0 interpreter.InvocationContext
 		if args[0] != nil {
-			arg0 = args[0].(common.Address)
+			arg0 = args[0].(interpreter.InvocationContext)
+		}
+		var arg1 common.Address
+		if args[1] != nil {
+			arg1 = args[1].(common.Address)
 		}
 		run(
 			arg0,
+			arg1,
 		)
 	})
 	return _c
@@ -404,14 +423,14 @@ func (_c *AccountInfo_GetStorageCapacity_Call) Return(v uint64, err error) *Acco
 	return _c
 }
 
-func (_c *AccountInfo_GetStorageCapacity_Call) RunAndReturn(run func(runtimeAddress common.Address) (uint64, error)) *AccountInfo_GetStorageCapacity_Call {
+func (_c *AccountInfo_GetStorageCapacity_Call) RunAndReturn(run func(context interpreter.InvocationContext, runtimeAddress common.Address) (uint64, error)) *AccountInfo_GetStorageCapacity_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // GetStorageUsed provides a mock function for the type AccountInfo
-func (_mock *AccountInfo) GetStorageUsed(runtimeAddress common.Address) (uint64, error) {
-	ret := _mock.Called(runtimeAddress)
+func (_mock *AccountInfo) GetStorageUsed(context interpreter.InvocationContext, runtimeAddress common.Address) (uint64, error) {
+	ret := _mock.Called(context, runtimeAddress)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetStorageUsed")
@@ -419,16 +438,16 @@ func (_mock *AccountInfo) GetStorageUsed(runtimeAddress common.Address) (uint64,
 
 	var r0 uint64
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(common.Address) (uint64, error)); ok {
-		return returnFunc(runtimeAddress)
+	if returnFunc, ok := ret.Get(0).(func(interpreter.InvocationContext, common.Address) (uint64, error)); ok {
+		return returnFunc(context, runtimeAddress)
 	}
-	if returnFunc, ok := ret.Get(0).(func(common.Address) uint64); ok {
-		r0 = returnFunc(runtimeAddress)
+	if returnFunc, ok := ret.Get(0).(func(interpreter.InvocationContext, common.Address) uint64); ok {
+		r0 = returnFunc(context, runtimeAddress)
 	} else {
 		r0 = ret.Get(0).(uint64)
 	}
-	if returnFunc, ok := ret.Get(1).(func(common.Address) error); ok {
-		r1 = returnFunc(runtimeAddress)
+	if returnFunc, ok := ret.Get(1).(func(interpreter.InvocationContext, common.Address) error); ok {
+		r1 = returnFunc(context, runtimeAddress)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -441,19 +460,25 @@ type AccountInfo_GetStorageUsed_Call struct {
 }
 
 // GetStorageUsed is a helper method to define mock.On call
+//   - context interpreter.InvocationContext
 //   - runtimeAddress common.Address
-func (_e *AccountInfo_Expecter) GetStorageUsed(runtimeAddress interface{}) *AccountInfo_GetStorageUsed_Call {
-	return &AccountInfo_GetStorageUsed_Call{Call: _e.mock.On("GetStorageUsed", runtimeAddress)}
+func (_e *AccountInfo_Expecter) GetStorageUsed(context interface{}, runtimeAddress interface{}) *AccountInfo_GetStorageUsed_Call {
+	return &AccountInfo_GetStorageUsed_Call{Call: _e.mock.On("GetStorageUsed", context, runtimeAddress)}
 }
 
-func (_c *AccountInfo_GetStorageUsed_Call) Run(run func(runtimeAddress common.Address)) *AccountInfo_GetStorageUsed_Call {
+func (_c *AccountInfo_GetStorageUsed_Call) Run(run func(context interpreter.InvocationContext, runtimeAddress common.Address)) *AccountInfo_GetStorageUsed_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 common.Address
+		var arg0 interpreter.InvocationContext
 		if args[0] != nil {
-			arg0 = args[0].(common.Address)
+			arg0 = args[0].(interpreter.InvocationContext)
+		}
+		var arg1 common.Address
+		if args[1] != nil {
+			arg1 = args[1].(common.Address)
 		}
 		run(
 			arg0,
+			arg1,
 		)
 	})
 	return _c
@@ -464,7 +489,7 @@ func (_c *AccountInfo_GetStorageUsed_Call) Return(v uint64, err error) *AccountI
 	return _c
 }
 
-func (_c *AccountInfo_GetStorageUsed_Call) RunAndReturn(run func(runtimeAddress common.Address) (uint64, error)) *AccountInfo_GetStorageUsed_Call {
+func (_c *AccountInfo_GetStorageUsed_Call) RunAndReturn(run func(context interpreter.InvocationContext, runtimeAddress common.Address) (uint64, error)) *AccountInfo_GetStorageUsed_Call {
 	_c.Call.Return(run)
 	return _c
 }

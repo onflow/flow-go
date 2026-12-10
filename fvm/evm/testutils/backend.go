@@ -16,6 +16,7 @@ import (
 	"github.com/onflow/cadence"
 	"github.com/onflow/cadence/common"
 	"github.com/onflow/cadence/encoding/ccf"
+	"github.com/onflow/cadence/interpreter"
 	"github.com/onflow/cadence/runtime"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/exp/maps"
@@ -582,6 +583,14 @@ type TestContractFunctionInvoker struct {
 		cadence.Value,
 		error,
 	)
+	InvokeOnContextFunc func(
+		context interpreter.InvocationContext,
+		spec environment.ContractFunctionSpec,
+		arguments []cadence.Value,
+	) (
+		cadence.Value,
+		error,
+	)
 }
 
 var _ environment.ContractFunctionInvoker = &TestContractFunctionInvoker{}
@@ -598,6 +607,21 @@ func (t *TestContractFunctionInvoker) Invoke(
 		panic("InvokeFunc method is not set")
 	}
 	return invokeFunc(spec, arguments)
+}
+
+func (t *TestContractFunctionInvoker) InvokeOnContext(
+	context interpreter.InvocationContext,
+	spec environment.ContractFunctionSpec,
+	arguments []cadence.Value,
+) (
+	cadence.Value,
+	error,
+) {
+	invokeOnContextFunc := t.InvokeOnContextFunc
+	if invokeOnContextFunc == nil {
+		panic("InvokeOnContextFunc method is not set")
+	}
+	return invokeOnContextFunc(context, spec, arguments)
 }
 
 type testUUIDGenerator struct {

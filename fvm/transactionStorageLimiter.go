@@ -119,7 +119,8 @@ func (limiter TransactionStorageLimiter) checkStorageLimits(
 
 	for i, address := range addresses {
 		ca := common.Address(address)
-		u, err := env.GetStorageUsed(ca)
+		// The transaction body has completed, so there is no invocation context
+		u, err := env.GetStorageUsed(nil, ca)
 		if err != nil {
 			return err
 		}

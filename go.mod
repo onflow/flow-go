@@ -47,12 +47,12 @@ require (
 	github.com/multiformats/go-multiaddr-dns v0.4.1
 	github.com/multiformats/go-multihash v0.2.3
 	github.com/onflow/atree v0.16.1
-	github.com/onflow/cadence v1.10.7
+	github.com/onflow/cadence v1.10.9
 	github.com/onflow/crypto v0.27.2
 	github.com/onflow/flow v0.4.20-0.20260303141511-b7c99b4fb01b
 	github.com/onflow/flow-core-contracts/lib/go/contracts v1.10.4
 	github.com/onflow/flow-core-contracts/lib/go/templates v1.10.4
-	github.com/onflow/flow-go-sdk v1.10.10
+	github.com/onflow/flow-go-sdk v1.10.11
 	github.com/onflow/flow/protobuf/go/flow v0.4.20
 	github.com/pbnjay/memory v0.0.0-20210728143218-7b4eea64cf58
 	github.com/pkg/errors v0.9.1
@@ -368,3 +368,4 @@ replace github.com/ipfs/boxo => github.com/onflow/boxo v0.0.0-20240201202436-f24
 
 // Using custom fork until https://github.com/ipfs/go-ds-pebble/issues/64 is merged
 replace github.com/ipfs/go-ds-pebble => github.com/onflow/go-ds-pebble v0.0.0-20251003225212-131edca3a897
+
