@@ -219,7 +219,8 @@ func (c *balanceProcessor) reportAccountData(indx uint64) {
 
 	runtimeAddress := common.Address(address)
 
-	u, err := c.env.GetStorageUsed(runtimeAddress)
+	// No program is running, so there is no invocation context
+	u, err := c.env.GetStorageUsed(nil, runtimeAddress)
 	if err != nil {
 		c.logger.
 			Err(err).

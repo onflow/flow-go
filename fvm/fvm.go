@@ -279,7 +279,8 @@ func GetAccountBalance(
 ) {
 	env, _ := getScriptEnvironment(ctx, storageSnapshot)
 
-	accountBalance, err := env.GetAccountBalance(common.Address(address))
+	// No program is running, so there is no invocation context
+	accountBalance, err := env.GetAccountBalance(nil, common.Address(address))
 
 	if err != nil {
 		return 0, fmt.Errorf("cannot get account balance: %w", err)
@@ -298,7 +299,8 @@ func GetAccountAvailableBalance(
 ) {
 	env, _ := getScriptEnvironment(ctx, storageSnapshot)
 
-	accountBalance, err := env.GetAccountAvailableBalance(common.Address(address))
+	// No program is running, so there is no invocation context
+	accountBalance, err := env.GetAccountAvailableBalance(nil, common.Address(address))
 
 	if err != nil {
 		return 0, fmt.Errorf("cannot get account balance: %w", err)
