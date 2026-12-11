@@ -3,6 +3,8 @@ package environment
 import (
 	"github.com/onflow/cadence"
 	"github.com/onflow/cadence/common"
+	"github.com/onflow/cadence/interpreter"
+	"github.com/onflow/cadence/runtime"
 	"github.com/onflow/cadence/sema"
 	"go.opentelemetry.io/otel/attribute"
 
@@ -36,9 +38,80 @@ func NewSystemContracts(
 	}
 }
 
+// Invoke invokes the contract function on a separate runtime,
+// i.e. on a storage of its own.
 func (sys *SystemContracts) Invoke(
 	spec ContractFunctionSpec,
 	arguments []cadence.Value,
+) (
+	cadence.Value,
+	error,
+) {
+	return sys.invoke(
+		spec,
+		func(contractLocation common.AddressLocation) (cadence.Value, error) {
+			reusableRuntime := sys.runtime.BorrowCadenceRuntime()
+			defer sys.runtime.ReturnCadenceRuntime(reusableRuntime)
+
+			return reusableRuntime.InvokeContractFunction(
+				contractLocation,
+				spec.FunctionName,
+				arguments,
+				spec.ArgumentTypes,
+			)
+		},
+	)
+}
+
+// InvokeOnContext invokes the contract function
+// on the given invocation context of the running program,
+// i.e. on the same storage as the program,
+// so the function observes the changes the program has made so far,
+// and the changes the function makes are committed by the program.
+func (sys *SystemContracts) InvokeOnContext(
+	context interpreter.InvocationContext,
+	spec ContractFunctionSpec,
+	arguments []cadence.Value,
+) (
+	cadence.Value,
+	error,
+) {
+	return sys.invoke(
+		spec,
+		func(contractLocation common.AddressLocation) (cadence.Value, error) {
+			return runtime.InvokeContractFunctionOnContext(
+				context,
+				contractLocation,
+				spec.FunctionName,
+				arguments,
+				spec.ArgumentTypes,
+			)
+		},
+	)
+}
+
+// invokeOnContextIfGiven invokes the contract function
+// on the given invocation context if one is given,
+// and on a separate runtime otherwise.
+func (sys *SystemContracts) invokeOnContextIfGiven(
+	context interpreter.InvocationContext,
+	spec ContractFunctionSpec,
+	arguments []cadence.Value,
+) (
+	cadence.Value,
+	error,
+) {
+	if context != nil {
+		return sys.InvokeOnContext(context, spec, arguments)
+	}
+	return sys.Invoke(spec, arguments)
+}
+
+// invoke traces the invocation of the contract function
+// and logs its failure.
+func (sys *SystemContracts) invoke(
+	spec ContractFunctionSpec,
+	invoke func(contractLocation common.AddressLocation) (cadence.Value, error),
 ) (
 	cadence.Value,
 	error,
@@ -57,15 +130,7 @@ func (sys *SystemContracts) Invoke(
 	}
 	defer span.End()
 
-	runtime := sys.runtime.BorrowCadenceRuntime()
-	defer sys.runtime.ReturnCadenceRuntime(runtime)
-
-	value, err := runtime.InvokeContractFunction(
-		contractLocation,
-		spec.FunctionName,
-		arguments,
-		spec.ArgumentTypes,
-	)
+	value, err := invoke(contractLocation)
 	if err != nil {
 		log := sys.logger.Logger()
 		log.Info().
@@ -202,10 +267,10 @@ func (sys *SystemContracts) ReadStored(
 	address flow.Address,
 	path cadence.Path,
 ) (cadence.Value, error) {
-	runtime := sys.runtime.BorrowCadenceRuntime()
-	defer sys.runtime.ReturnCadenceRuntime(runtime)
+	reusableRuntime := sys.runtime.BorrowCadenceRuntime()
+	defer sys.runtime.ReturnCadenceRuntime(reusableRuntime)
 
-	return runtime.ReadStored(common.Address(address), path)
+	return reusableRuntime.ReadStored(common.Address(address), path)
 }
 
 // FlowTokenVaultTypeID returns the fully qualified type ID of the
@@ -217,10 +282,18 @@ func (sys *SystemContracts) FlowTokenVaultTypeID() common.TypeID {
 
 // AccountStorageCapacity executes the get storage capacity contract on the
 // service account.
+//
+// When an invocation context is given,
+// the contract function is invoked on it,
+// i.e. on the same storage as the running program,
+// so the result reflects the changes the program has made so far.
+// Otherwise, it is invoked on a separate runtime.
 func (sys *SystemContracts) AccountStorageCapacity(
+	context interpreter.InvocationContext,
 	address flow.Address,
 ) (cadence.Value, error) {
-	return sys.Invoke(
+	return sys.invokeOnContextIfGiven(
+		context,
 		accountStorageCapacitySpec,
 		[]cadence.Value{
 			cadence.Address(address),

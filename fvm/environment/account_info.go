@@ -5,6 +5,7 @@ import (
 
 	"github.com/onflow/cadence"
 	"github.com/onflow/cadence/common"
+	"github.com/onflow/cadence/interpreter"
 
 	"github.com/onflow/flow-go/fvm/blueprints"
 	"github.com/onflow/flow-go/fvm/storage/state"
@@ -16,10 +17,10 @@ import (
 // AccountInfo exposes various account balance and storage statistics.
 type AccountInfo interface {
 	// Cadence's runtime APIs.
-	GetStorageUsed(runtimeAddress common.Address) (uint64, error)
-	GetStorageCapacity(runtimeAddress common.Address) (uint64, error)
-	GetAccountBalance(runtimeAddress common.Address) (uint64, error)
-	GetAccountAvailableBalance(runtimeAddress common.Address) (uint64, error)
+	GetStorageUsed(context interpreter.InvocationContext, runtimeAddress common.Address) (uint64, error)
+	GetStorageCapacity(context interpreter.InvocationContext, runtimeAddress common.Address) (uint64, error)
+	GetAccountBalance(context interpreter.InvocationContext, runtimeAddress common.Address) (uint64, error)
+	GetAccountAvailableBalance(context interpreter.InvocationContext, runtimeAddress common.Address) (uint64, error)
 
 	GetAccount(address flow.Address) (*flow.Account, error)
 	GetAccountKeys(address flow.Address) ([]flow.AccountPublicKey, error)
@@ -42,54 +43,62 @@ func NewParseRestrictedAccountInfo(
 }
 
 func (info ParseRestrictedAccountInfo) GetStorageUsed(
+	context interpreter.InvocationContext,
 	runtimeAddress common.Address,
 ) (
 	uint64,
 	error,
 ) {
-	return parseRestrict1Arg1Ret(
+	return parseRestrict2Arg1Ret(
 		info.txnState,
 		trace.FVMEnvGetStorageUsed,
 		info.impl.GetStorageUsed,
+		context,
 		runtimeAddress)
 }
 
 func (info ParseRestrictedAccountInfo) GetStorageCapacity(
+	context interpreter.InvocationContext,
 	runtimeAddress common.Address,
 ) (
 	uint64,
 	error,
 ) {
-	return parseRestrict1Arg1Ret(
+	return parseRestrict2Arg1Ret(
 		info.txnState,
 		trace.FVMEnvGetStorageCapacity,
 		info.impl.GetStorageCapacity,
+		context,
 		runtimeAddress)
 }
 
 func (info ParseRestrictedAccountInfo) GetAccountBalance(
+	context interpreter.InvocationContext,
 	runtimeAddress common.Address,
 ) (
 	uint64,
 	error,
 ) {
-	return parseRestrict1Arg1Ret(
+	return parseRestrict2Arg1Ret(
 		info.txnState,
 		trace.FVMEnvGetAccountBalance,
 		info.impl.GetAccountBalance,
+		context,
 		runtimeAddress)
 }
 
 func (info ParseRestrictedAccountInfo) GetAccountAvailableBalance(
+	context interpreter.InvocationContext,
 	runtimeAddress common.Address,
 ) (
 	uint64,
 	error,
 ) {
-	return parseRestrict1Arg1Ret(
+	return parseRestrict2Arg1Ret(
 		info.txnState,
 		trace.FVMEnvGetAccountAvailableBalance,
 		info.impl.GetAccountAvailableBalance,
+		context,
 		runtimeAddress)
 }
 
@@ -162,6 +171,7 @@ func NewAccountInfo(
 }
 
 func (info *accountInfo) GetStorageUsed(
+	_ interpreter.InvocationContext,
 	runtimeAddress common.Address,
 ) (
 	uint64,
@@ -197,6 +207,7 @@ func StorageMBUFixToBytesUInt(result cadence.Value) uint64 {
 }
 
 func (info *accountInfo) GetStorageCapacity(
+	context interpreter.InvocationContext,
 	runtimeAddress common.Address,
 ) (
 	uint64,
@@ -215,6 +226,7 @@ func (info *accountInfo) GetStorageCapacity(
 	}
 
 	result, invokeErr := info.systemContracts.AccountStorageCapacity(
+		context,
 		flow.Address(runtimeAddress))
 	if invokeErr != nil {
 		return 0, invokeErr
@@ -231,6 +243,7 @@ func (info *accountInfo) GetStorageCapacity(
 const flowTokenVaultBalanceFieldName = "balance"
 
 func (info *accountInfo) GetAccountBalance(
+	_ interpreter.InvocationContext,
 	runtimeAddress common.Address,
 ) (
 	uint64,
@@ -293,6 +306,7 @@ func (info *accountInfo) GetAccountBalance(
 }
 
 func (info *accountInfo) GetAccountAvailableBalance(
+	_ interpreter.InvocationContext,
 	runtimeAddress common.Address,
 ) (
 	uint64,
@@ -333,7 +347,9 @@ func (info *accountInfo) GetAccount(
 	}
 
 	if info.serviceAccountEnabled {
+		// No program is running, so there is no invocation context
 		balance, err := info.GetAccountBalance(
+			nil,
 			common.Address(address))
 		if err != nil {
 			return nil, err

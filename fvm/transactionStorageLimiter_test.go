@@ -37,7 +37,7 @@ func TestTransactionStorageLimiter(t *testing.T) {
 		env.On("LimitAccountStorage").Return(true)
 		env.On("StartChildSpan", mock.Anything).Return(
 			tracing.NewMockTracerSpan())
-		env.On("GetStorageUsed", mock.Anything).Return(uint64(99), nil)
+		env.On("GetStorageUsed", mock.Anything, mock.Anything).Return(uint64(99), nil)
 		env.On("AccountsStorageCapacity", mock.Anything, mock.Anything, mock.Anything).Return(
 			cadence.NewArray([]cadence.Value{
 				bytesToUFix64(100),
@@ -54,7 +54,7 @@ func TestTransactionStorageLimiter(t *testing.T) {
 		env.On("LimitAccountStorage").Return(true)
 		env.On("StartChildSpan", mock.Anything).Return(
 			tracing.NewMockTracerSpan())
-		env.On("GetStorageUsed", mock.Anything).Return(uint64(100), nil)
+		env.On("GetStorageUsed", mock.Anything, mock.Anything).Return(uint64(100), nil)
 		env.On("AccountsStorageCapacity", mock.Anything, mock.Anything, mock.Anything).Return(
 			cadence.NewArray([]cadence.Value{
 				bytesToUFix64(100),
@@ -71,7 +71,7 @@ func TestTransactionStorageLimiter(t *testing.T) {
 		env.On("LimitAccountStorage").Return(true)
 		env.On("StartChildSpan", mock.Anything).Return(
 			tracing.NewMockTracerSpan())
-		env.On("GetStorageUsed", mock.Anything).Return(uint64(100), nil)
+		env.On("GetStorageUsed", mock.Anything, mock.Anything).Return(uint64(100), nil)
 		env.On("AccountsStorageCapacity", mock.Anything, mock.Anything, mock.Anything).Return(
 			cadence.NewArray([]cadence.Value{
 				bytesToUFix64(100),
@@ -88,7 +88,7 @@ func TestTransactionStorageLimiter(t *testing.T) {
 		env.On("LimitAccountStorage").Return(true)
 		env.On("StartChildSpan", mock.Anything).Return(
 			tracing.NewMockTracerSpan())
-		env.On("GetStorageUsed", mock.Anything).Return(uint64(101), nil)
+		env.On("GetStorageUsed", mock.Anything, mock.Anything).Return(uint64(101), nil)
 		env.On("AccountsStorageCapacity", mock.Anything, mock.Anything, mock.Anything).Return(
 			cadence.NewArray([]cadence.Value{
 				bytesToUFix64(100),
@@ -105,7 +105,7 @@ func TestTransactionStorageLimiter(t *testing.T) {
 		env.On("LimitAccountStorage").Return(true)
 		env.On("StartChildSpan", mock.Anything).Return(
 			tracing.NewMockTracerSpan())
-		env.On("GetStorageUsed", mock.Anything).Return(uint64(99), nil)
+		env.On("GetStorageUsed", mock.Anything, mock.Anything).Return(uint64(99), nil)
 		env.On("AccountsStorageCapacity", mock.Anything, mock.Anything, mock.Anything).Return(
 			cadence.NewArray([]cadence.Value{
 				bytesToUFix64(100),
@@ -124,7 +124,7 @@ func TestTransactionStorageLimiter(t *testing.T) {
 		env.On("LimitAccountStorage").Return(true)
 		env.On("StartChildSpan", mock.Anything).Return(
 			tracing.NewMockTracerSpan())
-		env.On("GetStorageUsed", mock.Anything).Return(uint64(101), nil)
+		env.On("GetStorageUsed", mock.Anything, mock.Anything).Return(uint64(101), nil)
 		env.On("AccountsStorageCapacity", mock.Anything, mock.Anything, mock.Anything).Return(
 			cadence.NewArray([]cadence.Value{
 				bytesToUFix64(100),
@@ -143,8 +143,8 @@ func TestTransactionStorageLimiter(t *testing.T) {
 		env.On("LimitAccountStorage").Return(false)
 		env.On("StartChildSpan", mock.Anything).Return(
 			tracing.NewMockTracerSpan())
-		env.On("GetStorageCapacity", mock.Anything).Return(uint64(100), nil)
-		env.On("GetStorageUsed", mock.Anything).Return(uint64(101), nil)
+		env.On("GetStorageCapacity", mock.Anything, mock.Anything).Return(uint64(100), nil)
+		env.On("GetStorageUsed", mock.Anything, mock.Anything).Return(uint64(101), nil)
 		env.On("AccountsStorageCapacity", mock.Anything, mock.Anything, mock.Anything).Return(
 			cadence.NewArray([]cadence.Value{
 				bytesToUFix64(100),
@@ -163,7 +163,7 @@ func TestTransactionStorageLimiter(t *testing.T) {
 			env.On("LimitAccountStorage").Return(true)
 			env.On("StartChildSpan", mock.Anything).Return(
 				tracing.NewMockTracerSpan())
-			env.On("GetStorageUsed", mock.Anything).
+			env.On("GetStorageUsed", mock.Anything, mock.Anything).
 				Return(uint64(0), errors.NewAccountNotFoundError(owner))
 			env.On("AccountsStorageCapacity", mock.Anything, mock.Anything, mock.Anything).Return(
 				cadence.NewArray([]cadence.Value{
@@ -195,7 +195,7 @@ func TestTransactionStorageLimiter(t *testing.T) {
 		env.On("LimitAccountStorage").Return(true)
 		env.On("StartChildSpan", mock.Anything).Return(
 			tracing.NewMockTracerSpan())
-		env.On("GetStorageUsed", mock.Anything).
+		env.On("GetStorageUsed", mock.Anything, mock.Anything).
 			Return(uint64(0), errors.NewAccountNotFoundError(owner))
 		env.On("AccountsStorageCapacity", mock.Anything, mock.Anything, mock.Anything).
 			Run(func(args mock.Arguments) {
