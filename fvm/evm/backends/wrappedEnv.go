@@ -5,6 +5,7 @@ import (
 	"github.com/onflow/atree"
 	"github.com/onflow/cadence"
 	"github.com/onflow/cadence/common"
+	"github.com/onflow/cadence/interpreter"
 	"github.com/onflow/cadence/runtime"
 	"github.com/rs/zerolog"
 	otelTrace "go.opentelemetry.io/otel/trace"
@@ -146,6 +147,20 @@ func (we *WrappedEnvironment) Invoke(
 	error,
 ) {
 	val, err := we.env.Invoke(spec, arguments)
+	return val, handleEnvironmentError(err)
+}
+
+// InvokeOnContext invokes call inside the fvm env,
+// on the given invocation context of the running program.
+func (we *WrappedEnvironment) InvokeOnContext(
+	context interpreter.InvocationContext,
+	spec environment.ContractFunctionSpec,
+	arguments []cadence.Value,
+) (
+	cadence.Value,
+	error,
+) {
+	val, err := we.env.InvokeOnContext(context, spec, arguments)
 	return val, handleEnvironmentError(err)
 }
 
