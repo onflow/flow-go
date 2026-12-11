@@ -3,9 +3,11 @@ package herocache
 import (
 	"fmt"
 	"math/rand"
+	"sync"
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/onflow/flow-go/model/flow"
@@ -404,6 +406,67 @@ func TestArrayBackData_StalePrefixCollisionOnEjectedSlot(t *testing.T) {
 	actual, ok := bd.Get(idB)
 	require.True(t, ok)
 	require.Equal(t, entityB, actual)
+}
+
+// TestArrayBackData_ConcurrentReadsOnEvictedSlots verifies that concurrent read-only lookups
+// (Get and Has) are race-free even when querying evicted keys whose bucket slots still carry
+// stale metadata. Higher-level wrappers (such as stdmap.Backend and follower/cache.Cache)
+// invoke Get and Has concurrently under a shared read lock (RLock).
+func TestArrayBackData_ConcurrentReadsOnEvictedSlots(t *testing.T) {
+	const limit = uint32(64)
+	bd := NewCache[*unittest.MockEntity](
+		limit,
+		DefaultOversizeFactor,
+		heropool.LRUEjection,
+		unittest.Logger(),
+		metrics.NewNoopCollector(),
+	)
+
+	entities := unittest.EntityListFixture(uint(limit * 2))
+	for _, e := range entities {
+		require.True(t, bd.Add(e.Identifier, e))
+	}
+
+	// Partition live vs evicted via All() (which reads only the entities pool and does not
+	// touch bucket slots), avoiding assumptions about bucket-overflow emergency ejections.
+	liveMap := bd.All()
+	require.Len(t, liveMap, int(limit))
+	evicted := make([]*unittest.MockEntity, 0, limit)
+	live := make([]*unittest.MockEntity, 0, limit)
+	for _, e := range entities {
+		if _, ok := liveMap[e.Identifier]; ok {
+			live = append(live, e)
+		} else {
+			evicted = append(evicted, e)
+		}
+	}
+	require.Len(t, evicted, int(limit))
+	require.Len(t, live, int(limit))
+
+	const readers = 8
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(readers)
+	for range readers {
+		go func() {
+			defer wg.Done()
+			<-start
+			for _, e := range evicted {
+				val, ok := bd.Get(e.Identifier)
+				assert.False(t, ok)
+				assert.Nil(t, val)
+				assert.False(t, bd.Has(e.Identifier))
+			}
+			for _, e := range live {
+				val, ok := bd.Get(e.Identifier)
+				assert.True(t, ok)
+				assert.Equal(t, e, val)
+				assert.True(t, bd.Has(e.Identifier))
+			}
+		}()
+	}
+	close(start)
+	wg.Wait()
 }
 
 // TestArrayBackData_No_Ejection evaluates correctness of Cache under the writing and retrieving

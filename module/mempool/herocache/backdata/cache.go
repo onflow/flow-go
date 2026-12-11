@@ -60,7 +60,10 @@ type slotBucket struct {
 }
 
 // Cache implements an array-based generic memory pool backed by a fixed total array.
-// Note that this implementation is NOT thread-safe, and the higher-level Backend is responsible for concurrency management.
+// Note that this implementation is NOT concurrency-safe for concurrent writes or mixed reads/writes;
+// the higher-level Backend is responsible for concurrency management (e.g., sync.RWMutex).
+// Read-only methods (Get, Has, Size, Head, All, Keys, Values) do not mutate bucket or pool state
+// and are safe to invoke concurrently with one another under a shared read lock.
 type Cache[V any] struct {
 	logger    zerolog.Logger
 	collector module.HeroCacheMetrics
@@ -441,7 +444,9 @@ func (c *Cache[V]) slotIndexInBucket(b bucketIndex, slotId sha32of256, entityId 
 		id, _, linked := c.linkedValueOf(b, s)
 		if !linked {
 			// slot is not linked to a valid value, hence, can be used
-			// as an available slot.
+			// as an available slot. Clear slotAge here on the write path
+			// since linkedValueOf is strictly read-only.
+			c.unuseSlot(b, s)
 			availableSlotCount++
 			slotToUse = s
 			continue
@@ -472,6 +477,8 @@ func (c *Cache[V]) ownerIndexOf(b bucketIndex, s slotIndex) uint64 {
 // linkedValueOf returns the value linked to this (bucketIndex, slotIndex) pair from the underlying entities list.
 // By a linked value, we mean if the value has an owner index matching to (bucketIndex, slotIndex).
 // The bool return value corresponds to whether there is a linked value to this (bucketIndex, slotIndex) or not.
+// This method is strictly read-only so that concurrent Get/Has calls under a shared RLock are
+// race-free.
 func (c *Cache[V]) linkedValueOf(b bucketIndex, s slotIndex) (key flow.Identifier, value V, ok bool) {
 	if c.buckets[b].slots[s].slotAge == slotAgeUnallocated {
 		// slotIndex never used, or recently invalidated, hence
@@ -485,7 +492,6 @@ func (c *Cache[V]) linkedValueOf(b bucketIndex, s slotIndex) (key flow.Identifie
 	key, value, owner = c.entities.Get(valueIndex)
 	if c.ownerIndexOf(b, s) != owner {
 		// value is not linked to this (bucketIndex, slotIndex)
-		c.buckets[b].slots[s].slotAge = slotAgeUnallocated
 		return flow.Identifier{}, value, false
 	}
 
